@@ -24,7 +24,19 @@ Convert an amount between currencies using a hardcoded rate table (no external A
 
 ---
 
-## Project 2: CLI Expense Tracker
+## Project 2: CLI To-Do Manager
+A CLI tool that adds, lists, completes, and deletes tasks, persisting them to a local JSON file.
+
+**Concepts introduced:**
+- Slices of structs
+- Methods on structs
+- Named types with constants (enum-style values, using `iota` and string-based constants)
+- Time values and formatting (`time` package)
+- File I/O and JSON encoding/decoding (`encoding/json`)
+
+---
+
+## Project 3: CLI Expense Tracker
 A CLI tool that adds, lists, and deletes expenses, persisting them to a local JSON file.
 
 **Concepts introduced:**
@@ -35,7 +47,7 @@ A CLI tool that adds, lists, and deletes expenses, persisting them to a local JS
 
 ---
 
-## Project 3: Live Exchange-Rate Fetcher
+## Project 4: Live Exchange-Rate Fetcher
 Rebuild the currency converter, but fetch live rates from a public exchange-rate API instead of a hardcoded map.
 
 **Concepts introduced:**
@@ -47,7 +59,7 @@ Rebuild the currency converter, but fetch live rates from a public exchange-rate
 
 ---
 
-## Project 4: Concurrent Stock-Price Fetcher
+## Project 5: Concurrent Stock-Price Fetcher
 Fetch prices for multiple stock tickers concurrently instead of one at a time, and print results as they arrive.
 
 **Concepts introduced:**
@@ -58,8 +70,8 @@ Fetch prices for multiple stock tickers concurrently instead of one at a time, a
 
 ---
 
-## Project 5: Small REST API
-Expose the expense tracker (Project 2) as an HTTP service instead of a CLI tool.
+## Project 6: Small REST API
+Expose the expense tracker (Project 3) as an HTTP service instead of a CLI tool.
 
 **Concepts introduced:**
 - `net/http` routing (or a lightweight router)
@@ -71,7 +83,7 @@ Expose the expense tracker (Project 2) as an HTTP service instead of a CLI tool.
 
 ## After This Ladder
 
-By the end of Project 5, you'll have touched enough of Go's core mechanics — types, errors, structs/interfaces, concurrency, HTTP, and testing — to start the real finance app as a proper Go service.
+By the end of Project 6, you'll have touched enough of Go's core mechanics — types, errors, structs/interfaces, concurrency, HTTP, and testing — to start the real finance app as a proper Go service.
 
 ## How to Use This Repo
 
@@ -80,6 +92,7 @@ Each project should live in its own subfolder with its own `go.mod`, e.g.:
 ```
 go-basics/
 ├── cli-currency-converter/
+├── tasks/
 ├── cli-expense-tracker/
 ├── live-rate-fetcher/
 ├── concurrent-stock-fetcher/
