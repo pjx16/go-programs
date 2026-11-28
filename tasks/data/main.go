@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/pjx16/go-programs/tasks/model"
 )
@@ -36,10 +37,48 @@ func ReadAll(priority *model.Priority, status *model.Status) ([]model.Task, erro
 		if status != nil && t.Status != *status {
 			continue
 		}
+		if !t.DeletedAt.IsZero() {
+			continue
+		}
 		filtered = append(filtered, t)
 	}
 
 	return filtered, nil
+}
+
+func Create(title string, priority model.Priority) (model.Task, error) {
+	tasks, err := readDataFile()
+	if err != nil {
+		fmt.Println("file read error:", err)
+		return model.Task{}, err
+	}
+
+	now := time.Now()
+	var newTask model.Task = model.Task{
+		ID: nextID(tasks),
+		Status: model.Pending,
+		Desc: title,
+		Priority: priority,
+		CreatedAt: now,
+		UpdatedAt: now,
+	}
+
+	if err := writeDataFile(append(tasks, newTask)); err != nil {
+		return model.Task{}, err
+	}
+
+	return newTask, nil
+}
+
+
+func nextID(tasks []model.Task) uint {
+	var highest uint
+	for _, t := range tasks {
+		if t.ID > highest {
+			highest = t.ID
+		}
+	}
+	return highest + 1
 }
 
 func readDataFile() ([]model.Task, error) {

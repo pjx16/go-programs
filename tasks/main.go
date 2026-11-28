@@ -4,6 +4,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/pjx16/go-programs/tasks/app"
 	"github.com/pjx16/go-programs/tasks/model"
@@ -35,7 +36,33 @@ func main() {
 }
 
 func executeAdd() {
-	fmt.Println("Adding....")
+	if len(os.Args) < 3 {
+	fmt.Println("usage: tasks add <title>")
+	os.Exit(1)
+    }
+
+    title := strings.TrimSpace(os.Args[2])
+	fs := flag.NewFlagSet("add", flag.ExitOnError)
+	priority := fs.String("p", "medium", "task priority: low, medium, or high")
+	fs.Parse(os.Args[3:]) // flags come after the title: tasks add "title" -p high
+
+	if title == "" {
+		fmt.Println("error: title cannot be empty")
+		os.Exit(1)
+	}
+
+	p := model.Priority(*priority)
+	if !p.IsValid() {
+		fmt.Printf("error: invalid priority %q\n", *priority)
+		os.Exit(1)
+	}
+
+	task, err := app.AddTask(title, model.Priority(*priority))
+	if err != nil {
+		fmt.Println("error:", err)
+		os.Exit(1)
+	}
+	utility.PrintNewTask(task)
 }
 
 func executeList() {
@@ -56,7 +83,7 @@ func executeList() {
 	if *priority != "" {
 		p := model.Priority(*priority)
 		if !p.IsValid() {
-			fmt.Println("Invalid priority: choose from low, medium, or high")
+			fmt.Printf("error: invalid priority %q", *priority)
 			os.Exit(1)
 		}
 		q.Priority = &p
@@ -73,7 +100,7 @@ func executeList() {
 		os.Exit(1)
 	}
 
-	utility.PrintTasks(tasks)
+	utility.PrintTaskList(tasks)
 }
 
 func executeDone() {}

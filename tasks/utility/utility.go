@@ -37,7 +37,7 @@ func formatDate(t time.Time) string {
 }
 
 // PrintTasks writes each task to standard output.
-func PrintTasks(tasks []types.FormattedTask) {
+func PrintTaskList(tasks []types.FormattedTask) {
 	for _, v := range tasks {
 		fmt.Printf("%v [", v.ID)
 		if v.IsDone {
@@ -47,4 +47,9 @@ func PrintTasks(tasks []types.FormattedTask) {
 		}
 		fmt.Printf("%v (%v) %v\n", v.Title, v.Priority, v.Date)
 	}
+}
+
+// PrintNewTask writes newly created task to standard output.
+func PrintNewTask(task types.FormattedTask) {
+	fmt.Printf("Added %v: %v [%v]\n", task.ID, task.Title, task.Priority)
 }
