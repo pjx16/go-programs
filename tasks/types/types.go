@@ -17,6 +17,13 @@ type ListQuery struct {
 	Priority *model.Priority
 }
 
+// Stats counts tasks by status, and pending tasks by priority.
+type Stats struct {
+	Pending           int
+	Done              int
+	PendingByPriority map[model.Priority]int
+}
+
 type CreateTaskArgs struct {
 	Description string
 	Priority    model.Priority

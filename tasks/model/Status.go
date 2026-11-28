@@ -1,10 +1,11 @@
 package model
 
-type Status int
+// Status is stored as a word in the data file ("pending" or "done").
+type Status string
 
 const (
-	Pending Status = 0
-	Done    Status = 1
+	Pending Status = "pending"
+	Done    Status = "done"
 )
 
 // IsValid reports whether s is one of the defined statuses.

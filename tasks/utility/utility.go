@@ -4,15 +4,10 @@ import (
 	"fmt"
 	"strconv"
 	"time"
-	"unicode/utf8"
 
 	"github.com/pjx16/go-programs/tasks/model"
 	"github.com/pjx16/go-programs/tasks/types"
 )
-
-func isValidTaskDescription(d string) bool {
-	return utf8.RuneCountInString(d) < 11
-}
 
 // ParseRawTaskData converts stored tasks into the form used for display.
 func ParseRawTaskData(d []model.Task) ([]types.FormattedTask, error) {
@@ -36,20 +31,23 @@ func formatDate(t time.Time) string {
 	return t.Format("2006-01-02")
 }
 
-// PrintTasks writes each task to standard output.
+// PrintTaskList writes each task to standard output.
 func PrintTaskList(tasks []types.FormattedTask) {
 	for _, v := range tasks {
-		fmt.Printf("%v [", v.ID)
+		mark := " "
 		if v.IsDone {
-			fmt.Printf("X] ")
-		} else {
-			fmt.Printf(" ] ")
+			mark = "x"
 		}
-		fmt.Printf("%v (%v) %v\n", v.Title, v.Priority, v.Date)
+		fmt.Printf("%-4s [%s] %-20s (%-6s)  %s\n", v.ID, mark, v.Title, v.Priority, v.Date)
 	}
 }
 
 // PrintNewTask writes newly created task to standard output.
 func PrintNewTask(task types.FormattedTask) {
 	fmt.Printf("Added %v: %v [%v]\n", task.ID, task.Title, task.Priority)
+}
+
+// PrintCompletedTask writes a task that was marked as done.
+func PrintCompletedTask(task types.FormattedTask) {
+	fmt.Printf("Completed %v: %v\n", task.ID, task.Title)
 }

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"os"
@@ -12,103 +13,145 @@ import (
 	"github.com/pjx16/go-programs/tasks/utility"
 )
 
+const usage = "usage: tasks <add|list|done|delete|stats> [args]"
+
 func main() {
-	action := os.Args[1:]
-	if len(action) < 1 {
-		fmt.Println("usage: tasks <add|list|done|delete|stats> [args]")
-		os.Exit(1)
+	if len(os.Args) < 2 {
+		exitWith(usage)
 	}
 
-	switch action[0] {
+	args := os.Args[2:]
+	var err error
+	switch os.Args[1] {
 	case "add":
-		executeAdd()
+		err = executeAdd(args)
 	case "list":
-		executeList()
+		err = executeList(args)
 	case "done":
-		executeDone()
+		err = executeDone(args)
 	case "delete":
-		executeDelete()
+		err = executeDelete(args)
 	case "stats":
-		executeStats()
+		err = executeStats()
 	default:
-		executeInvalidCommand()
+		exitWith(usage)
+	}
+
+	if err != nil {
+		exitWith("error: " + err.Error())
 	}
 }
 
-func executeAdd() {
-	if len(os.Args) < 3 {
-	fmt.Println("usage: tasks add <title>")
+// exitWith prints a message to stderr and exits with a non-zero code.
+func exitWith(msg string) {
+	fmt.Fprintln(os.Stderr, msg)
 	os.Exit(1)
-    }
+}
 
-    title := strings.TrimSpace(os.Args[2])
+// tasks add "<title>" [-p low|medium|high]
+func executeAdd(args []string) error {
+	if len(args) < 1 || strings.HasPrefix(args[0], "-") {
+		return errors.New(`usage: tasks add "<title>" [-p low|medium|high]`)
+	}
+
 	fs := flag.NewFlagSet("add", flag.ExitOnError)
 	priority := fs.String("p", "medium", "task priority: low, medium, or high")
-	fs.Parse(os.Args[3:]) // flags come after the title: tasks add "title" -p high
+	fs.Parse(args[1:])
 
-	if title == "" {
-		fmt.Println("error: title cannot be empty")
-		os.Exit(1)
-	}
-
-	p := model.Priority(*priority)
-	if !p.IsValid() {
-		fmt.Printf("error: invalid priority %q\n", *priority)
-		os.Exit(1)
-	}
-
-	task, err := app.AddTask(title, model.Priority(*priority))
+	task, err := app.AddTask(args[0], model.Priority(*priority))
 	if err != nil {
-		fmt.Println("error:", err)
-		os.Exit(1)
+		return err
 	}
 	utility.PrintNewTask(task)
+	return nil
 }
 
-func executeList() {
-	// Parse the flags after "list". os.Args[1] is the command itself,
-	// so the flags start at os.Args[2].
+// tasks list [--pending] [-p low|medium|high]
+func executeList(args []string) error {
 	fs := flag.NewFlagSet("list", flag.ExitOnError)
 	pending := fs.Bool("pending", false, "show only pending tasks")
 	priority := fs.String("p", "", "filter by priority: low, medium, or high")
-	fs.Parse(os.Args[2:])
+	fs.Parse(args)
 
 	var q types.ListQuery
-
 	if *pending {
 		s := model.Pending
 		q.Status = &s
 	}
-
 	if *priority != "" {
 		p := model.Priority(*priority)
 		if !p.IsValid() {
-			fmt.Printf("error: invalid priority %q", *priority)
-			os.Exit(1)
+			return fmt.Errorf("invalid priority %q", *priority)
 		}
 		q.Priority = &p
 	}
 
 	tasks, err := app.ListTasks(q)
 	if err != nil {
-		fmt.Println("error:", err)
-		os.Exit(1)
+		return err
 	}
 
-	if len(tasks) < 1 {
-		fmt.Println("No tasks yet.")
-		os.Exit(1)
+	if len(tasks) == 0 {
+		switch {
+		case q.Status == nil && q.Priority == nil:
+			fmt.Println("No tasks yet.")
+		case q.Status != nil && q.Priority == nil:
+			fmt.Println("No pending tasks.")
+		default:
+			fmt.Println("No matching tasks.")
+		}
+		return nil
 	}
 
 	utility.PrintTaskList(tasks)
+	return nil
 }
 
-func executeDone() {}
+// tasks done <id>
+func executeDone(args []string) error {
+	if len(args) < 1 {
+		return errors.New("usage: tasks done <id>")
+	}
+	id, err := app.ParseID(args[0])
+	if err != nil {
+		return err
+	}
 
-func executeDelete() {}
+	task, err := app.CompleteTask(id)
+	if err != nil {
+		return err
+	}
+	utility.PrintCompletedTask(task)
+	return nil
+}
 
-func executeStats() {}
+// tasks delete <id>
+func executeDelete(args []string) error {
+	if len(args) < 1 {
+		return errors.New("usage: tasks delete <id>")
+	}
+	id, err := app.ParseID(args[0])
+	if err != nil {
+		return err
+	}
 
-func executeInvalidCommand() {
-	fmt.Println("Kya be baklandi ke")
+	if err := app.DeleteTask(id); err != nil {
+		return err
+	}
+	fmt.Printf("Deleted #%d\n", id)
+	return nil
+}
+
+// tasks stats
+func executeStats() error {
+	s, err := app.GetStats()
+	if err != nil {
+		return err
+	}
+
+	fmt.Printf("Pending: %d  Done: %d\n", s.Pending, s.Done)
+	for _, p := range []model.Priority{model.High, model.Medium, model.Low} {
+		fmt.Printf("  %-7s %d\n", string(p)+":", s.PendingByPriority[p])
+	}
+	return nil
 }
