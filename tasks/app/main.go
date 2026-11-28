@@ -1,54 +1,26 @@
 package app
 
 import (
-	"fmt",
-	"github.com/pjx16/go-programs/tasks/data",
-	"errors"
+	"github.com/pjx16/go-programs/tasks/data"
+	"github.com/pjx16/go-programs/tasks/types"
+	"github.com/pjx16/go-programs/tasks/utility"
 )
 
-func listTasks() ([]FormattedTask, error) {
-	t, err := data.readAll()
+func ListTasks(q types.ListQuery) ([]types.FormattedTask, error) {
+	// TODO: apply the filters in q (Status, Priority) to the results.
+	t, err := data.ReadAll()
 	if err != nil {
 		return nil, err
 	}
 
-	d, err := parseRawTaskData(t)
+	if len(t) < 1 {
+		return []types.FormattedTask{}, nil
+	}
+
+	d, err := utility.ParseRawTaskData(t)
 	if err != nil {
 		return nil, err
 	}
 
 	return d, nil
 }
-
-func addtask() {
-
-}
-
-func addTaskWithPriority() {
-
-}
-
-func markTaskAsDone() {
-
-}
-
-func listTasks() {
-
-}
-
-func listPendingTasks() {
-
-}
-
-func listDoneTasks() {
-
-}
-
-func generateTaskStats() {
-
-}
-
-func deleteTask() {
-
-}
-
