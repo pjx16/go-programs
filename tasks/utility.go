@@ -1,28 +1,28 @@
-package tasks
+package main
 
 import (
-	"unicode/utf8",
-	"errors",
+	"unicode/utf8"
 	"time"
+	"strconv"
 )
 
 func isValidTaskDescription(d string) bool {
-	return utf8.RuneCountInStrings(d) < 11
+	return utf8.RuneCountInString(d) < 11
 }
 
-func parseRawTaskData(d []Task) []FormattedTask, error {
-	var formattedTasks []FormattedTask = [len(d)]FormattedTask;
+func parseRawTaskData(d []Task) ([]FormattedTask, error) {
+	formattedTasks := make([]FormattedTask, 0, len(d))
 
 	for _, v := range d {
-		var newFt FormattedTask = {
-			id: "#" + string(v.id),
+		var newFt FormattedTask = FormattedTask{
+			id: "#" + strconv.Itoa(int(v.id)),
 			isDone: v.status == Done,
 			title: v.desc,
-			priority: v.priority,
-			date: formatDate(v.createdAt)
+			priority: string(v.priority),
+			date: formatDate(v.createdAt),
 		}
 
-		append(formattedTasks, newFt)
+		formattedTasks = append(formattedTasks, newFt)
 	}
 
 	return formattedTasks, nil

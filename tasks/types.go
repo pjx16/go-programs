@@ -1,4 +1,4 @@
-package tasks
+package main
 
 import ("time")
 
@@ -32,7 +32,7 @@ type FormattedTask struct {
 	isDone bool
 	title string
 	priority string
-	date: string
+	date string
 }
 
 func (p Priority) isValidPriority() bool {

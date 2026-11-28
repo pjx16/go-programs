@@ -1,4 +1,4 @@
-package tasks
+package main
 
 func main() {
 	// tasks
@@ -11,5 +11,5 @@ func main() {
 	4. terminal-writer
 	*/
 
-	
+
 }
