@@ -42,24 +42,15 @@ func executeList() {
 	// Parse the flags after "list". os.Args[1] is the command itself,
 	// so the flags start at os.Args[2].
 	fs := flag.NewFlagSet("list", flag.ExitOnError)
-	pending := fs.String("pending", "", "filter by status: pending or done")
+	pending := fs.Bool("pending", false, "show only pending tasks")
 	priority := fs.String("p", "", "filter by priority: low, medium, or high")
 	fs.Parse(os.Args[2:])
 
 	var q types.ListQuery
 
-	switch *pending {
-	case "":
-		// no status filter
-	case "pending":
+	if *pending {
 		s := model.Pending
 		q.Status = &s
-	case "done":
-		s := model.Done
-		q.Status = &s
-	default:
-		fmt.Println("Invalid status: choose pending or done")
-		os.Exit(1)
 	}
 
 	if *priority != "" {

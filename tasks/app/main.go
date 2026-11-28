@@ -7,8 +7,7 @@ import (
 )
 
 func ListTasks(q types.ListQuery) ([]types.FormattedTask, error) {
-	// TODO: apply the filters in q (Status, Priority) to the results.
-	t, err := data.ReadAll()
+	t, err := data.ReadAll(q.Priority, q.Status)
 	if err != nil {
 		return nil, err
 	}

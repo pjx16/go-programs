@@ -1,32 +1,53 @@
 package data
+
 import (
-	"os"
-	"fmt"
-	"github.com/pjx16/go-programs/tasks/model"
 	"encoding/json"
+	"fmt"
+	"os"
+
+	"github.com/pjx16/go-programs/tasks/model"
 )
 
 const dataFilePath = "./data.json"
 
 /*
-Reads all tasks from data.json
+Reads tasks from data.json, keeping only those that match the filters.
+A nil filter means "don't filter on this field".
 */
-func ReadAll() ([]model.Task, error){
-	data, err := readDataFile();
+func ReadAll(priority *model.Priority, status *model.Status) ([]model.Task, error) {
+	if priority != nil && !priority.IsValid() {
+		return nil, fmt.Errorf("invalid priority: %q", *priority)
+	}
+	if status != nil && !status.IsValid() {
+		return nil, fmt.Errorf("invalid status: %d", *status)
+	}
+
+	tasks, err := readDataFile()
 	if err != nil {
 		fmt.Println("file read error:", err)
 		return nil, err
 	}
 
-	return data, nil
+	filtered := make([]model.Task, 0, len(tasks))
+	for _, t := range tasks {
+		if priority != nil && t.Priority != *priority {
+			continue
+		}
+		if status != nil && t.Status != *status {
+			continue
+		}
+		filtered = append(filtered, t)
+	}
+
+	return filtered, nil
 }
 
-func readDataFile() ([]model.Task, error){
+func readDataFile() ([]model.Task, error) {
 	data, err := os.ReadFile(dataFilePath)
 	if err != nil {
 		return nil, err
 	}
-	
+
 	var tasks []model.Task
 	if err := json.Unmarshal(data, &tasks); err != nil {
 		fmt.Println("failed to read data:", err)
